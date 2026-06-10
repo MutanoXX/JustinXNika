@@ -1,262 +1,227 @@
 # 🤖 Justin X Nika - Bot WhatsApp para Termux
 
-**Versão:** 3.0  
+**Versão:** 3.1 (Termux Optimized)  
 **Autor:** Justin X Nika  
-**Adaptado para Termux em:** 10 de Junho de 2026
+**Última atualização:** 10 de Junho de 2026
+
+---
+
+## ⚠️ AVISO IMPORTANTE
+
+Este bot foi **obfuscado** (código protegido), o que dificulta algumas adaptações.  
+Algumas funcionalidades podem apresentar problemas no Termux.
 
 ---
 
 ## 📋 Índice
 
-1. [Sobre o Bot](#sobre-o-bot)
-2. [Requisitos](#requisitos)
-3. [Instalação no Termux](#instalação-no-termux)
-4. [Comandos de Uso](#comandos-de-uso)
+1. [Problemas Conhecidos no Termux](#problemas-conhecidos-no-termux)
+2. [Instalação Correta](#instalação-correta)
+3. [Solução de Problemas Comuns](#solução-de-problemas-comuns)
+4. [Comandos Essenciais](#comandos-essenciais)
 5. [Configuração](#configuração)
-6. [Estrutura de Arquivos](#estrutura-de-arquivos)
-7. [Comandos do Bot](#comandos-do-bot)
-8. [Solução de Problemas](#solução-de-problemas)
-9. [Atualizações](#atualizações)
 
 ---
 
-## 📌 Sobre o Bot
+## 🔴 Problemas Conhecidos no Termux
 
-O **Justin X Nika** é um bot WhatsApp completo baseado em **@whiskeysockets/baileys** (multi-device).
+### 1. **Erro de Sharp (mais comum)**
+```
+Error: Cannot find module '../build/Release/sharp-linux-arm64v8.node'
+```
 
-### Principais Recursos:
-- ✅ Suporte a **múltiplos dispositivos**
-- ✅ Download de **YouTube, Instagram, TikTok, Facebook**
-- ✅ Comandos de **grupo** (kick, promote, demote, etc.)
-- ✅ **Sticker** e **meme** maker
-- ✅ **OCR** (reconhecimento de texto em imagens)
-- ✅ **TTS** (texto para voz)
-- ✅ Sistema de **Premium** e **Owners**
-- ✅ Comandos de **administração** de grupo
-- ✅ **Auto-resposta** e **boas-vindas**
-- ✅ Suporte a **áudio** e **vídeo**
-
----
-
-## 🛠 Requisitos
-
-### No Termux (Android):
-- Termux atualizado
-- Node.js ≥ 18
-- FFmpeg
-- Yarn ou npm
-- Git
-- Armazenamento (para salvar sessão)
-
-### Recomendado:
-- Pelo menos **2GB de RAM** livre
-- Conexão estável com internet
-
----
-
-## 🚀 Instalação no Termux
-
-### Método 1: Instalação Automática (Recomendado)
-
+**Solução:**
 ```bash
-# 1. Clone o repositório
+npm rebuild sharp --build-from-source
+# ou
+yarn add sharp --ignore-engines
+```
+
+### 2. **Erro de FFmpeg**
+```
+ffmpeg not found / spawn ffmpeg ENOENT
+```
+
+**Solução:**
+```bash
+pkg install ffmpeg -y
+```
+
+### 3. **Erro de Permissão**
+```
+bash: termux-setup.sh: No such file or directory
+```
+
+**Causa:** Você clonou o repositório **antes** dos arquivos serem adicionados.
+
+**Solução:**
+```bash
+rm -rf JustinXNika
 git clone https://github.com/MutanoXX/JustinXNika.git
 cd JustinXNika
-
-# 2. Execute o script de instalação
 bash termux-setup.sh
 ```
 
-### Método 2: Instalação Manual
-
+### 4. **Bot não gera QR Code**
+**Solução:**
 ```bash
-# Atualizar pacotes
-pkg update -y && pkg upgrade -y
+rm -rf session
+node connect.js
+```
 
-# Instalar dependências
-pkg install -y nodejs ffmpeg git yarn
+### 5. **Erro de memória**
+```
+FATAL ERROR: Reached heap limit Allocation failed
+```
 
-# Clonar o bot
-git clone https://github.com/MutanoXX/JustinXNika.git
-cd JustinXNika
+**Solução:**
+```bash
+export NODE_OPTIONS="--max-old-space-size=2048"
+node connect.js
+```
 
-# Instalar dependências do bot
-yarn install
+### 6. **Erro de libwebp**
+```
+Error: libwebp.so.7: cannot open shared object file
+```
 
-# Dar permissão de armazenamento
-termux-setup-storage
+**Solução:**
+```bash
+pkg install libwebp -y
 ```
 
 ---
 
-## ▶️ Comandos de Uso
+## 🚀 Instalação Correta (Passo a Passo)
 
-### Iniciar o Bot
+### Método Recomendado (2026)
 
 ```bash
-# Opção 1 (recomendada)
+# 1. Atualizar Termux
+pkg update -y && pkg upgrade -y
+
+# 2. Instalar dependências básicas
+pkg install -y nodejs ffmpeg git yarn python libwebp
+
+# 3. Clonar repositório ATUALIZADO
+git clone https://github.com/MutanoXX/JustinXNika.git
+cd JustinXNika
+
+# 4. Executar script de instalação
+bash termux-setup.sh
+
+# 5. Iniciar o bot
 yarn start
-
-# Opção 2
-node connect.js
 ```
 
-### Parar o Bot
-
-Pressione `CTRL + C` no terminal.
-
-### Reiniciar após atualização
+### Se der erro de Sharp:
 
 ```bash
-yarn install
+# Depois de rodar o script, execute:
+npm rebuild sharp --build-from-source
+
+# Depois rode novamente:
+yarn start
+```
+
+---
+
+## 🛠 Solução de Problemas Comuns
+
+### Bot fecha sozinho após alguns minutos
+
+**Use tmux:**
+
+```bash
+# Instalar tmux
+pkg install tmux -y
+
+# Criar sessão
+tmux new -s bot
+
+# Rodar o bot
+node connect.js
+
+# Para minimizar (deixar rodando em background):
+# Pressione: Ctrl + B, depois solte e pressione D
+
+# Para voltar:
+tmux attach -t bot
+```
+
+### Bot não responde a comandos
+
+1. Verifique se o número está em `setting/config.js`
+2. Verifique se você é owner ou admin
+3. Reinicie o bot
+
+### QR Code não aparece
+
+```bash
+# Delete a sessão antiga
+rm -rf session
+
+# Rode novamente
 node connect.js
 ```
+
+### Erro ao baixar vídeos/áudios
+
+```bash
+# Reinstale ffmpeg
+pkg install ffmpeg -y --reinstall
+```
+
+---
+
+## ▶️ Comandos Essenciais
+
+| Comando | Descrição |
+|---------|-----------|
+| `yarn start` | Inicia o bot |
+| `node connect.js` | Inicia o bot (alternativo) |
+| `tmux new -s bot` | Cria sessão tmux |
+| `tmux attach -t bot` | Volta para a sessão |
+| `rm -rf session` | Reseta a sessão do WhatsApp |
+| `npm rebuild sharp` | Corrige erro do sharp |
 
 ---
 
 ## ⚙️ Configuração
 
-### Arquivo `setting/config.js`
+### `setting/config.js`
 
 ```javascript
 global.connect = true
 global.publicX = true 
-global.owner = ['6288103781881']   // Números dos donos (sem +)
-global.prefa = ['','!','.',',','🐤','🗿']  // Prefixos aceitos
+global.owner = ['6288103781881']        // SEU NÚMERO AQUI
+global.prefa = ['','!','.',',','🐤','🗿']
 ```
 
-### Arquivos de Acesso
+### `Access/Own.json`
 
-- **`Access/Own.json`** → Lista de owners (números)
-- **`Access/Prem.json`** → Lista de usuários premium
-
-**Exemplo de Own.json:**
 ```json
-["6288103768282", "5511999999999"]
+["6288103768282", "SEU_NUMERO_AQUI"]
 ```
 
 ---
 
-## 📁 Estrutura de Arquivos
+## 📦 Arquivos Incluídos na Adaptação
 
-```
-JustinXNika/
-├── connect.js          # Arquivo principal de conexão
-├── justin.js           # Lógica principal do bot (obfuscado)
-├── package.json        # Dependências
-├── termux-setup.sh     # Script de instalação automática
-├── arquivo.md          # Este arquivo de documentação
-├── Access/
-│   ├── Own.json        # Owners do bot
-│   └── Prem.json       # Usuários premium
-├── System/
-│   ├── x1.js           # Funções auxiliares
-│   ├── justin.jpg
-│   └── Thumb.jpg
-├── setting/
-│   └── config.js       # Configurações globais
-└── session/            # Pasta criada automaticamente (sessão)
-```
+| Arquivo | Função |
+|---------|--------|
+| `termux-setup.sh` | Instalação automática |
+| `arquivo.md` | Esta documentação |
+| `session/` | Pasta criada automaticamente |
 
 ---
 
-## 🤖 Comandos do Bot
+## ❓ Ainda com problemas?
 
-### Comandos Gerais
-
-| Comando | Descrição |
-|---------|-----------|
-| `!menu` | Mostra o menu principal |
-| `!help` | Ajuda |
-| `!ping` | Testa latência |
-| `!owner` | Contato dos donos |
-
-### Comandos de Download
-
-| Comando | Descrição |
-|---------|-----------|
-| `!yt <link>` | Download YouTube |
-| `!ig <link>` | Download Instagram |
-| `!tt <link>` | Download TikTok |
-| `!fb <link>` | Download Facebook |
-
-### Comandos de Grupo (Admin)
-
-| Comando | Descrição |
-|---------|-----------|
-| `!kick @user` | Expulsar membro |
-| `!add @user` | Adicionar membro |
-| `!promote @user` | Promover a admin |
-| `!demote @user` | Rebaixar admin |
-| `!tagall` | Marcar todos |
-| `!welcome on/off` | Ativar/desativar boas-vindas |
-
-### Comandos de Mídia
-
-| Comando | Descrição |
-|---------|-----------|
-| `!sticker` | Criar sticker (responda imagem) |
-| `!toimg` | Converter sticker em imagem |
-| `!tts <texto>` | Texto para voz |
-| `!ocr` | Extrair texto de imagem |
+1. **Tire print do erro**
+2. **Verifique se rodou todos os comandos**
+3. **Tente reinstalar o Termux** (último recurso)
 
 ---
 
-## ❗ Solução de Problemas
-
-### Erro: "Cannot find module"
-
-```bash
-yarn install
-```
-
-### Bot não responde após scan do QR
-
-- Verifique se o número está correto em `config.js`
-- Delete a pasta `session` e escaneie novamente
-
-### FFmpeg não encontrado
-
-```bash
-pkg install ffmpeg -y
-```
-
-### Bot cai após alguns minutos
-
-- Use um **screen** ou **tmux**:
-```bash
-pkg install tmux
-tmux new -s bot
-node connect.js
-```
-Para voltar: `tmux attach -t bot`
-
-### Erro de permissão
-
-```bash
-chmod +x termux-setup.sh
-termux-setup-storage
-```
-
----
-
-## 🔄 Atualizações
-
-Para atualizar o bot:
-
-```bash
-cd JustinXNika
-git pull
-yarn install
-```
-
----
-
-## 📞 Suporte
-
-- **GitHub:** https://github.com/MutanoXX/JustinXNika
-- **Dúvidas:** Abra uma issue no repositório
-
----
-
-**Feito com ❤️ por MutanoXX - Adaptado para Termux**
+**Bot adaptado para Termux por Arena.ai • 2026**
